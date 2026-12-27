@@ -20,8 +20,8 @@ interface BottleProps {
   className?: string;
 }
 
-const MIST_DOTS = Array.from({ length: 16 }, (_, i) => {
-  const angle = -0.55 + (i % 8) * 0.16;
+const MIST_DOTS = Array.from({ length: 42 }, (_, i) => {
+  const angle = -0.62 + (i % 14) * 0.095;
   const dist = 3.4 + ((i * 37) % 10) * 0.42;
   return {
     dx: `${Math.cos(angle) * dist}em`,
@@ -62,14 +62,16 @@ export default function Bottle({
   );
 
   const capStyle: CSSProperties = {
+    /* Open: cap lifts off and sits upright on the surface beside the
+       bottle base (bottom-right). Clicking it there closes it again. */
     transform: capOpen
-      ? "translate(-138%, -16%) rotate(-27deg)"
+      ? "translate(calc(-50% + 3.55em), 14.45em) rotate(0deg)"
       : "translate(-50%, 0) rotate(0deg)",
-    transition: "transform 650ms cubic-bezier(0.34, 1.3, 0.5, 1)",
+    transition: "transform 850ms cubic-bezier(0.34, 1.15, 0.4, 1)",
     transformOrigin: "50% 90%",
   };
   const capClasses =
-    "absolute left-1/2 top-0 z-30 h-[3.4em] w-[3.7em] rounded-[0.45em] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory";
+    "absolute left-1/2 top-0 z-30 h-[4.35em] w-[3.7em] rounded-[0.45em] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory";
 
   const nozzleVisual = (
     <span aria-hidden="true" className="relative block h-full w-full">
@@ -84,7 +86,11 @@ export default function Bottle({
     </span>
   );
   const nozzleClasses =
-    "absolute left-1/2 top-[3.35em] z-20 h-[2.1em] w-[4.4em] -translate-x-1/2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory";
+    "absolute left-1/2 top-[3.35em] z-20 h-[2.1em] w-[4.4em] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory";
+  const nozzleStyle: CSSProperties = {
+    transform: `translateX(-50%) translateY(${spraying ? "0.32em" : "0"})`,
+    transition: "transform 140ms ease-out",
+  };
 
   return (
     <div
@@ -136,6 +142,9 @@ export default function Bottle({
         </div>
       )}
 
+      {/* ground shadow where the open cap sits */}
+      <div aria-hidden="true" className="absolute bottom-[-0.15em] right-[-1.6em] z-0 h-[0.7em] w-[4.6em] rounded-full bg-espresso/25 blur-md transition-opacity duration-700" style={{ opacity: capOpen ? 1 : 0 }} />
+
       {/* cap */}
       {onCap ? (
         <button
@@ -161,11 +170,12 @@ export default function Bottle({
           onClick={onNozzle}
           aria-label={`Spray ${name}`}
           className={`${nozzleClasses} cursor-pointer`}
+          style={nozzleStyle}
         >
           {nozzleVisual}
         </button>
       ) : (
-        <div aria-hidden="true" className={nozzleClasses}>
+        <div aria-hidden="true" className={nozzleClasses} style={nozzleStyle}>
           {nozzleVisual}
         </div>
       )}
@@ -195,7 +205,7 @@ export default function Bottle({
           style={{
             height: `${liquidLevel}%`,
             transition: "height 900ms ease",
-            background: `linear-gradient(180deg, ${color}f2 0%, ${color} 42%, ${color} 100%)`,
+            background: `linear-gradient(100deg, rgba(255,255,255,0.38) 0%, transparent 26%, rgba(0,0,0,0.22) 78%, rgba(0,0,0,0.38) 100%), linear-gradient(180deg, ${color}f2 0%, ${color} 42%, ${color} 100%)`,
             boxShadow: `inset 0 0.5em 0.9em rgba(255,255,255,0.45), inset -1em 0 1.6em rgba(43,26,16,0.35), inset 0.9em 0 1.4em rgba(255,255,255,0.28)`,
           }}
         />
@@ -210,6 +220,9 @@ export default function Bottle({
         {/* glass highlight */}
         <div className="absolute bottom-[6%] left-[9%] top-[5%] w-[13%] rounded-full bg-gradient-to-b from-white/70 via-white/25 to-transparent blur-[2px]" />
         <div className="absolute bottom-[10%] right-[7%] top-[14%] w-[6%] rounded-full bg-white/30 blur-[2px]" />
+        <div className="absolute bottom-[4%] left-[3%] top-[3%] w-[2.5%] rounded-full bg-white/60 blur-[1px]" />
+        <div className="absolute bottom-[4%] right-[2.5%] top-[3%] w-[2%] rounded-full bg-white/40 blur-[1px]" />
+        <div className="absolute inset-x-[6%] top-[2%] h-[3%] rounded-full bg-white/50 blur-[3px]" />
         {/* thick glass base */}
         <div className="absolute inset-x-0 bottom-0 h-[0.85em] bg-gradient-to-t from-white/45 to-transparent" />
       </div>
@@ -217,7 +230,7 @@ export default function Bottle({
       {/* label */}
       <div
         aria-hidden="true"
-        className="absolute left-1/2 top-[10.1em] z-20 w-[7.6em] -translate-x-1/2 rounded-[0.28em] border border-gold/50 bg-cream/95 px-[0.7em] py-[0.85em] text-center shadow-[0_0.4em_0.9em_rgba(43,26,16,0.28)]"
+        className="absolute left-1/2 top-[10.1em] z-20 w-[7.6em] -translate-x-1/2 rounded-[0.28em] border border-gold/50 px-[0.7em] py-[0.85em] text-center shadow-[0_0.4em_0.9em_rgba(43,26,16,0.28),inset_0_0_1.2em_rgba(185,138,68,0.18)]" style={{ background: "linear-gradient(105deg,#fffaf0 0%,#f7efe3 45%,#efe0c8 100%)" }}
       >
         <p className="font-serif text-[1.02em] font-semibold tracking-[0.32em] text-espresso">
           VÉLORA

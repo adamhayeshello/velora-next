@@ -32,6 +32,9 @@ export default function Hero() {
   const hintRef = useRef<HTMLDivElement | null>(null);
   const fillsRef = useRef<Array<HTMLSpanElement | null>>([]);
   const [stage, setStage] = useState(1);
+  const [capOpen, setCapOpen] = useState(false);
+  const [spraying, setSpraying] = useState(false);
+  const sprayedRef = useRef(false);
   const [reduced, setReduced] = useState(false);
   const wished = wishlist.includes(AMBER.slug);
 
@@ -103,6 +106,10 @@ export default function Hero() {
         if (fill) fill.style.transform = `scaleX(${clamp01(p * 3 - i)})`;
       });
 
+      // Cap opens as notes stage arrives; one spray burst, then cap closes for card stage.
+      setCapOpen((prev) => { const v = p > 0.3 && p < 0.72; return prev === v ? prev : v; });
+      if (p > 0.44 && p < 0.6 && !sprayedRef.current) { sprayedRef.current = true; setSpraying(true); setTimeout(() => setSpraying(false), 1100); }
+      if (p < 0.2) sprayedRef.current = false;
       const nextStage = p < 0.34 ? 1 : p < 0.67 ? 2 : 3;
       setStage((prev) => (prev === nextStage ? prev : nextStage));
     };
@@ -231,7 +238,7 @@ export default function Hero() {
             className="absolute -bottom-7 left-1/2 h-8 w-[130%] -translate-x-1/2 rounded-[50%] bg-espresso/25 blur-xl"
           />
           <div className="relative flex justify-center">
-            <Bottle color={AMBER.color} name={AMBER.name} size={210} />
+            <Bottle color={AMBER.color} name={AMBER.name} size={210} capOpen={capOpen} spraying={spraying} sprays={spraying ? 1 : 0} />
           </div>
         </div>
 

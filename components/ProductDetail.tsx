@@ -277,7 +277,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
         {/* Details */}
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">
-            {product.family} · {product.concentration} · {product.gender}
+            {product.code} · {product.fragranceType} · {product.concentration} · {product.gender}
           </p>
           <h1 className="mt-3 font-serif text-5xl leading-tight text-espresso sm:text-6xl">
             {product.name}
@@ -310,6 +310,14 @@ export default function ProductDetail({ slug }: { slug: string }) {
           </p>
 
           <p className="mt-5 leading-[1.85] text-cocoa/85">{product.desc}</p>
+
+          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Features">
+            {product.features.map((f) => (
+              <li key={f} className="rounded-full border border-gold/50 bg-cream px-3 py-1.5 text-xs font-medium tracking-wide text-cocoa">
+                {f}
+              </li>
+            ))}
+          </ul>
 
           <fieldset className="mt-8">
             <legend className="text-xs font-semibold uppercase tracking-[0.25em] text-cocoa">

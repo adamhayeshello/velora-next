@@ -88,7 +88,7 @@ export default function Header({ solid = false }: { solid?: boolean }) {
       className={`sticky top-0 z-50 transition-colors duration-300 ${
         isSolid
           ? "border-b border-sand/40 bg-cream/95 text-espresso shadow-[0_8px_30px_rgba(43,26,16,0.06)] backdrop-blur-md"
-          : "border-b border-transparent bg-transparent text-ivory"
+          : "border-b border-sand/30 bg-ivory/90 text-espresso backdrop-blur-md"
       }`}
     >
       <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 sm:h-[72px] sm:px-6 lg:px-8">
