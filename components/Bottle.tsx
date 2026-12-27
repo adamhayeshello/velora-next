@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import Image from "next/image";
 
 interface BottleProps {
@@ -23,23 +23,59 @@ interface BottleProps {
   realistic?: boolean;
 }
 
-const REAL_STATES = [
-  { key: "closed", src: "/images/amber-closed-real.webp", alt: "VÉLORA Amber Hours bottle, gold cap closed" },
-  { key: "open", src: "/images/amber-open-real.webp", alt: "VÉLORA Amber Hours bottle, cap beside it, spray nozzle visible" },
-  { key: "spray", src: "/images/amber-spray-real.webp", alt: "VÉLORA Amber Hours bottle spraying a fine mist" },
-] as const;
-
 /**
- * Photorealistic bottle: closed / cap-open / spraying state photos
- * crossfade with scale, floating, and a 3D tilt that follows the
- * pointer (perspective rotateX/rotateY) over parallax glow + shadow
- * layers. White studio backgrounds melt into the cream site via
- * mix-blend-multiply. Reduced motion disables tilt.
+ * FINAL bottle approach (decided 2026-12-27 after comparing layered PNG,
+ * 360 spin, GLB, Three.js, Blender, video and Babylon):
+ * layered photorealistic parts — body, cap and nozzle are separate
+ * transparent images (about 122 KB total, so the hero stays fast).
+ * The cap physically lifts off and rests beside the bottle, the nozzle
+ * sprays gold mist particles on canvas, and the whole bottle floats
+ * with a pointer-follow 3D tilt over parallax glow + shadow.
+ * True 3D (GLB) is reserved for the product page, loaded on demand.
  */
 function RealBottle({ name, capOpen, spraying, onCap, onNozzle, size, className }: BottleProps & { size: number }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const active = spraying ? "spray" : capOpen ? "open" : "closed";
+
+  useEffect(() => {
+    if (!spraying) return;
+    const cv = canvasRef.current;
+    const ctx = cv?.getContext("2d");
+    if (!cv || !ctx) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    type P = { x: number; y: number; vx: number; vy: number; r: number; life: number; decay: number };
+    const parts: P[] = Array.from({ length: 260 }, () => {
+      const a = (Math.random() - 0.5) * 0.85;
+      const sp = 3.2 + Math.random() * 6.5;
+      return {
+        x: 350, y: 150,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.4,
+        r: 0.8 + Math.random() * 2.6, life: 1,
+        decay: 0.008 + Math.random() * 0.014,
+      };
+    });
+    let raf = 0;
+    const tick = () => {
+      ctx.clearRect(0, 0, 700, 760);
+      let alive = false;
+      for (const pt of parts) {
+        if (pt.life <= 0) continue;
+        alive = true;
+        pt.x += pt.vx; pt.y += pt.vy;
+        pt.vx *= 0.965; pt.vy = pt.vy * 0.965 - 0.012;
+        pt.life -= pt.decay;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r * (2 - pt.life), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(185,138,62,${0.5 * Math.max(pt.life, 0)})`;
+        ctx.fill();
+      }
+      if (alive) raf = requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, 700, 760);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [spraying]);
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -50,13 +86,18 @@ function RealBottle({ name, capOpen, spraying, onCap, onNozzle, size, className 
     setTilt({ x: px, y: py });
   };
 
+  const layer = "absolute select-none";
+  const dropShadow = "drop-shadow(0 18px 22px rgba(74,52,20,0.18))";
+
   return (
     <div
       ref={wrapRef}
       onPointerMove={onMove}
       onPointerLeave={() => setTilt({ x: 0, y: 0 })}
       className={`relative select-none ${className ?? ""}`}
-      style={{ width: size, height: size * (1600 / 1400), perspective: 900 }}
+      style={{ width: size, height: size * (760 / 700) * 1.12, perspective: 1100 }}
+      role="img"
+      aria-label={`VÉLORA ${name} bottle${capOpen ? ", cap open" : ""}`}
     >
       {/* parallax glow layer */}
       <div
@@ -77,49 +118,76 @@ function RealBottle({ name, capOpen, spraying, onCap, onNozzle, size, className 
           transition: "transform 300ms ease-out",
         }}
       />
-      {/* 3D tilt + floating bottle layers */}
+      {/* 3D tilt + floating layered bottle */}
       <div
         className="absolute inset-0"
         style={{
-          transform: `rotateY(${tilt.x * 16}deg) rotateX(${tilt.y * -11}deg)`,
+          transform: `rotateY(${tilt.x * 16}deg) rotateX(${tilt.y * -9}deg)`,
           transformStyle: "preserve-3d",
           transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
-        <div className="product-float absolute inset-0" style={{ transform: "translateZ(46px)" }}>
-          {REAL_STATES.map((state) => (
-            <Image
-              key={state.key}
-              src={state.src}
-              alt={state.key === active ? state.alt : ""}
-              aria-hidden={state.key !== active}
-              width={1400}
-              height={1600}
-              priority={state.key === "closed"}
-              sizes={`${size}px`}
-              className="absolute inset-0 h-full w-full"
-              style={{
-                opacity: state.key === active ? 1 : 0,
-                transform: state.key === active ? "scale(1)" : "scale(0.965)",
-                transition: "opacity 700ms ease, transform 850ms cubic-bezier(0.22, 1, 0.36, 1)",
-              }}
-            />
-          ))}
-        </div>
+        <div className="absolute inset-0" style={{ transform: "translateZ(46px) scale(1.38)", transformOrigin: "50% 58%" }}><div className="product-float absolute inset-0">
+          <Image
+            src="/images/hero/nozzle.webp"
+            alt=""
+            aria-hidden="true"
+            width={152}
+            height={122}
+            sizes={`${Math.round(size * 0.11)}px`}
+            className={layer}
+            style={{ left: "44.571%", top: "17.763%", width: "10.857%", height: "auto", zIndex: 2, filter: dropShadow }}
+          />
+          <Image
+            src="/images/hero/body.webp"
+            alt=""
+            aria-hidden="true"
+            width={752}
+            height={1168}
+            priority
+            sizes={`${Math.round(size * 0.54)}px`}
+            className={layer}
+            style={{ left: "23.214%", top: "17.105%", width: "53.714%", height: "auto", zIndex: 3, filter: dropShadow }}
+          />
+          <Image
+            src="/images/hero/cap.webp"
+            alt=""
+            aria-hidden="true"
+            width={366}
+            height={415}
+            priority
+            sizes={`${Math.round(size * 0.26)}px`}
+            className={layer}
+            style={{
+              left: "37.143%", top: "4.934%", width: "26.143%", height: "auto", zIndex: 4,
+              filter: dropShadow,
+              transform: capOpen ? "translate(-128%, 34%) rotate(-14deg)" : "translate(0, 0) rotate(0deg)",
+              transition: "transform 900ms cubic-bezier(0.34, 1.3, 0.4, 1)",
+            }}
+          />
+          <canvas
+            ref={canvasRef}
+            width={700}
+            height={760}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            style={{ zIndex: 6 }}
+          />
+        </div></div>
       </div>
 
       {/* tap targets: cap (closed) / nozzle + resting cap (open) */}
       {onCap && !capOpen && (
         <button type="button" onClick={onCap} aria-label={`Open the cap of ${name}`} aria-pressed={false}
-          className="absolute left-[36%] top-[1%] z-20 h-[19%] w-[28%] cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold" />
+          className="absolute left-[31%] top-[0%] z-20 h-[20%] w-[38%] cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold" />
       )}
       {onNozzle && capOpen && (
         <button type="button" onClick={onNozzle} aria-label={`Spray ${name}`}
-          className="absolute left-[35%] top-[10%] z-20 h-[13%] w-[24%] cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold" />
+          className="absolute left-[40%] top-[16%] z-20 h-[14%] w-[20%] cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold" />
       )}
       {onCap && capOpen && (
         <button type="button" onClick={onCap} aria-label={`Close the cap of ${name}`} aria-pressed={true}
-          className="absolute bottom-[3%] right-[1%] z-20 h-[23%] w-[24%] cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-gold" />
+          className="absolute left-[0%] top-[0%] z-20 h-[22%] w-[24%] cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-gold" />
       )}
     </div>
   );

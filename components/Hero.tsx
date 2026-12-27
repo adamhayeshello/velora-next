@@ -51,10 +51,10 @@ export default function Hero() {
       const bx = desktop ? lerp(lerp(70, 50, toNotes), 73, toCard) : 50;
       const by = desktop
         ? lerp(lerp(54, 50, toNotes), 52, toCard)
-        : lerp(lerp(71, 53, toNotes), 40, toCard);
+        : lerp(lerp(77, 53, toNotes), 40, toCard);
       const bs = desktop
         ? lerp(lerp(0.95, 1.16, toNotes), 1.0, toCard)
-        : lerp(lerp(0.64, 0.8, toNotes), 0.6, toCard);
+        : lerp(lerp(0.58, 0.8, toNotes), 0.6, toCard);
       const rot = lerp(lerp(-2, 0, toNotes), 2, toCard);
       if (bottleRef.current) {
         bottleRef.current.style.left = `${bx}%`;
