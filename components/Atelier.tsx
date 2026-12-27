@@ -73,6 +73,8 @@ export default function Atelier() {
           />
           <div className="relative mx-auto flex max-w-xs flex-col items-center">
             <Bottle
+              realistic={product.slug === "amber-hours" && !trimmed}
+              size={product.slug === "amber-hours" && !trimmed ? 290 : 180}
               color={product.color}
               name={product.name}
               engraving={trimmed || undefined}

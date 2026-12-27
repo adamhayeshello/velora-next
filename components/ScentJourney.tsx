@@ -264,6 +264,7 @@ export default function ScentJourney() {
               />
               <div className="relative flex justify-center">
                 <Bottle
+                  realistic={product.slug === "amber-hours"}
                   color={product.color}
                   name={product.name}
                   capOpen={capOpen}
@@ -271,8 +272,26 @@ export default function ScentJourney() {
                   sprays={sprays}
                   onCap={handleCap}
                   onNozzle={handleNozzle}
-                  size={190}
+                  size={product.slug === "amber-hours" ? 310 : 190}
                 />
+                {/* nozzle close-up detail, revealed once the cap is open */}
+                {product.slug === "amber-hours" && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute right-1 top-1 hidden w-24 overflow-hidden rounded-2xl border border-gold/50 shadow-lg shadow-espresso/20 sm:block"
+                    style={{
+                      opacity: capOpen ? 1 : 0,
+                      transform: capOpen ? "translateY(0) scale(1)" : "translateY(10px) scale(0.92)",
+                      transition: "opacity 600ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/images/amber-nozzle-real.webp" alt="" className="h-auto w-full" />
+                    <p className="bg-cream/95 py-1 text-center text-[9px] font-semibold uppercase tracking-[0.18em] text-cocoa">
+                      Fine-mist nozzle
+                    </p>
+                  </div>
+                )}
               </div>
               <div
                 aria-hidden="true"

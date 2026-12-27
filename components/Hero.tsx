@@ -238,7 +238,17 @@ export default function Hero() {
             className="absolute -bottom-7 left-1/2 h-8 w-[130%] -translate-x-1/2 rounded-[50%] bg-espresso/25 blur-xl"
           />
           <div className="relative flex justify-center">
-            <Bottle color={AMBER.color} name={AMBER.name} size={210} capOpen={capOpen} spraying={spraying} sprays={spraying ? 1 : 0} />
+            {/* Photorealistic 3D bottle: tilt follows pointer, parallax
+                glow/shadow, floating, cap/spray state photos crossfade
+                with the scroll stages. */}
+            <Bottle
+              realistic
+              color={AMBER.color}
+              name={AMBER.name}
+              size={385}
+              capOpen={capOpen}
+              spraying={spraying}
+            />
           </div>
         </div>
 
