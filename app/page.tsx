@@ -3,14 +3,19 @@ import Link from "next/link";
 import Atelier from "@/components/Atelier";
 import CollectionGrid from "@/components/CollectionGrid";
 import Families from "@/components/Families";
-import GiftBuilder from "@/components/GiftBuilder";
+
 import Hero from "@/components/Hero";
 import Newsletter from "@/components/Newsletter";
-import Quiz from "@/components/Quiz";
+
 import Reveal from "@/components/Reveal";
-import Reviews from "@/components/Reviews";
+
 import ScentJourney from "@/components/ScentJourney";
 import TopShelf from "@/components/TopShelf";
+import dynamic from "next/dynamic";
+
+const Quiz = dynamic(() => import("@/components/Quiz"));
+const GiftBuilder = dynamic(() => import("@/components/GiftBuilder"));
+const Reviews = dynamic(() => import("@/components/Reviews"));
 
 export default function HomePage() {
   return (
@@ -51,7 +56,7 @@ export default function HomePage() {
           <Link href="/story" className="btn-primary mt-8">Our story</Link>
         </Reveal>
         <Reveal>
-          <Image src="/images/brand.webp" alt="VÉLORA bottle with gift box and bag" width={1100} height={733} className="w-full rounded-sm object-cover shadow-2xl" />
+          <Image src="/images/brand.webp" alt="VÉLORA bottle with gift box and bag" width={1100} height={733} sizes="(min-width: 1024px) 50vw, 100vw" className="w-full rounded-sm object-cover shadow-2xl" />
         </Reveal>
       </section>
       <Newsletter />

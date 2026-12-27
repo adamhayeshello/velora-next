@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { FAMILIES, PRODUCTS } from "@/lib/products";
-const site = process.env.NEXT_PUBLIC_SITE_URL || "https://velora.example.com";
+const site = process.env.NEXT_PUBLIC_SITE_URL || "https://velora-next-gamma.vercel.app";
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = ["", "/shop", "/collections", "/scent-journey", "/atelier", "/scent-finder", "/story", "/contact", "/faq", "/shipping", "/returns", "/privacy", "/terms"];
   return [
