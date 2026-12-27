@@ -28,4 +28,21 @@ body { background: #fbf7ef; color: #2b1a10; font-family: var(--font-sans), syste
 .marquee-track { animation: marquee 28s linear infinite; }
 @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 .floaty { animation: floaty 5s ease-in-out infinite; }
+/* Product floating: gentle bob + slight tilt + soft shadow. Transform/filter
+   only, so no layout shift. Pauses on hover/focus; reduced-motion rule above
+   effectively disables it. Every product (incl. generated ones) gets this
+   automatically via ProductCard image + Bottle root. */
+@keyframes product-float {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg) scale(1.03); filter: drop-shadow(0 10px 14px rgba(43,26,16,.18)); }
+  50% { transform: translateY(-9px) rotate(0.6deg) scale(1.03); filter: drop-shadow(0 22px 22px rgba(43,26,16,.12)); }
+}
+.product-float { animation: product-float 5.5s cubic-bezier(.37,0,.23,1) infinite; will-change: transform; }
+.group:hover .product-float, .group:focus-within .product-float,
+.product-float:hover, .product-float:focus-within { animation-play-state: paused; }
+@media (max-width: 640px) {
+  @keyframes product-float {
+    0%, 100% { transform: translateY(0) rotate(-0.4deg) scale(1.03); }
+    50% { transform: translateY(-5px) rotate(0.4deg) scale(1.03); }
+  }
+}
 input[type="range"] { accent-color: #b98a44; }

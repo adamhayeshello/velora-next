@@ -94,7 +94,7 @@ export default function Bottle({
 
   return (
     <div
-      className={`relative select-none ${className}`}
+      className={`product-float relative select-none ${className}`}
       style={{ width: size, height: size * 1.9, fontSize: size / 10 }}
     >
       <style>{`
